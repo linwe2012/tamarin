@@ -1,28 +1,190 @@
 {
-    "name": "tamarin",
-    "version": "0.0.9",
-    "engines": {
-        "vscode": ">=0.9.0-pre.1"
+  "name": "tamarin",
+  "displayName": "Tamarin Prover Language Support",
+  "description": "Rich language support for Tamarin Prover (.spthy, .spl, .spthy.tpl): syntax highlighting, nested comments, snippets, outline, go-to-definition, hover, completion, signature help, static diagnostics, and optional tamarin-prover CLI integration.",
+  "version": "1.0.0",
+  "publisher": "leon",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/linwe2012/tamarin.git"
+  },
+  "homepage": "https://github.com/linwe2012/tamarin#readme",
+  "bugs": {
+    "url": "https://github.com/linwe2012/tamarin/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "tamarin",
+    "tamarin-prover",
+    "spthy",
+    "spl",
+    "security",
+    "protocol",
+    "verification",
+    "formal methods",
+    "cryptography"
+  ],
+  "main": "./out/client/extension.js",
+  "activationEvents": [
+    "onLanguage:tamarin"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "tamarin",
+        "aliases": [
+          "Tamarin Prover",
+          "tamarin-prover",
+          "Tamarin"
+        ],
+        "extensions": [
+          ".spthy",
+          ".spl",
+          ".spthy.tpl"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tamarin",
+        "scopeName": "source.tamarin",
+        "path": "./syntaxes/tamarin.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "tamarin",
+        "path": "./snippets/tamarin.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "tamarin.checkTheory",
+        "title": "Tamarin: Check Theory (Parse & Well-Formedness)"
+      },
+      {
+        "command": "tamarin.parseCheck",
+        "title": "Tamarin: Parse Only (--parse-only)"
+      },
+      {
+        "command": "tamarin.proveLemma",
+        "title": "Tamarin: Prove Lemma"
+      },
+      {
+        "command": "tamarin.interactive",
+        "title": "Tamarin: Launch Interactive UI"
+      },
+      {
+        "command": "tamarin.showOutput",
+        "title": "Tamarin: Show Output"
+      },
+      {
+        "command": "tamarin.clearDiagnostics",
+        "title": "Tamarin: Clear CLI Diagnostics"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "tamarin.checkTheory",
+          "when": "editorLangId == tamarin",
+          "group": "tamarin@1"
+        },
+        {
+          "command": "tamarin.proveLemma",
+          "when": "editorLangId == tamarin",
+          "group": "tamarin@2"
+        },
+        {
+          "command": "tamarin.interactive",
+          "when": "editorLangId == tamarin",
+          "group": "tamarin@3"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "tamarin.checkTheory",
+          "when": "editorLangId == tamarin",
+          "group": "navigation"
+        }
+      ]
     },
-    "icon": "icon.png",
-    "repository": "https://github.com/linwe2012/tamarin",
-    "publisher": "leon",
-    "contributes": {
-        "languages": [{
-            "id": "tamarin",
-            "aliases": ["tamarin-prover"],
-            "extensions": [".spthy"]
-        }],
-        "grammars": [{
-            "language": "tamarin",
-            "scopeName": "source.tamarin",
-            "path": "./syntaxes/tamarin.tmLanguage"
-        }],
-        "snippets": [
-            {
-              "language": "tamarin",
-              "path": "./snippets.json"
-            }
-        ]
+    "configuration": {
+      "title": "Tamarin Prover",
+      "properties": {
+        "tamarin.executablePath": {
+          "type": "string",
+          "default": "tamarin-prover",
+          "description": "Path to the tamarin-prover executable."
+        },
+        "tamarin.autoCheck": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically run tamarin-prover to check the active theory when saving a file (requires tamarin-prover to be installed)."
+        },
+        "tamarin.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Additional command-line arguments passed to tamarin-prover when checking theories or proving lemmas."
+        },
+        "tamarin.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable built-in static diagnostics (works without tamarin-prover installed)."
+        },
+        "tamarin.diagnostics.undefinedSymbols": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn on calls to undefined functions or macros (automatically skipped when the file uses #include)."
+        },
+        "tamarin.diagnostics.styleWarnings": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable style warnings such as anonymous rules."
+        },
+        "tamarin.codeLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show CodeLens actions above theory and lemma declarations."
+        },
+        "tamarin.interactive.port": {
+          "type": "number",
+          "default": 3001,
+          "description": "Port passed to `tamarin-prover interactive`."
+        },
+        "tamarin.interactive.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Additional command-line arguments passed to `tamarin-prover interactive`."
+        }
+      }
     }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test out/test/*.test.js",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.7.0"
+  }
 }

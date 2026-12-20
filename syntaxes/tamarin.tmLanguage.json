@@ -1,0 +1,282 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Tamarin Prover",
+  "scopeName": "source.tamarin",
+  "fileTypes": ["spthy", "spl", "spthy.tpl"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#preprocessor" },
+    { "include": "#literate-sections" },
+    { "include": "#theory-header" },
+    { "include": "#declaration-headers" },
+    { "include": "#builtins-line" },
+    { "include": "#keywords" },
+    { "include": "#builtin-functions" },
+    { "include": "#standard-facts" },
+    { "include": "#formula-string" },
+    { "include": "#single-quoted-constant" },
+    { "include": "#attributes" },
+    { "include": "#typed-variables" },
+    { "include": "#operators" },
+    { "include": "#numbers" },
+    { "include": "#function-call" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "include": "#block-comment" },
+        { "include": "#line-comment" }
+      ]
+    },
+    "block-comment": {
+      "name": "comment.block.tamarin",
+      "begin": "/\\*",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.comment.begin.tamarin" }
+      },
+      "end": "\\*/",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.comment.end.tamarin" }
+      },
+      "patterns": [
+        { "include": "#block-comment" }
+      ]
+    },
+    "line-comment": {
+      "name": "comment.line.double-slash.tamarin",
+      "begin": "//",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.comment.tamarin" }
+      },
+      "end": "$"
+    },
+    "preprocessor": {
+      "patterns": [
+        {
+          "name": "meta.preprocessor.include.tamarin",
+          "begin": "^\\s*(#include)\\b",
+          "beginCaptures": {
+            "1": { "name": "keyword.control.directive.include.tamarin" }
+          },
+          "end": "$",
+          "patterns": [
+            { "include": "#comments" },
+            {
+              "name": "string.quoted.double.include.tamarin",
+              "begin": "\"",
+              "end": "\""
+            },
+            {
+              "name": "string.quoted.other.lt-gt.include.tamarin",
+              "begin": "<",
+              "end": ">"
+            }
+          ]
+        },
+        {
+          "name": "meta.preprocessor.tamarin",
+          "match": "^\\s*(#(?:ifdef|ifndef|if|elif|else|endif|define|undef|error|pragma))\\b",
+          "captures": {
+            "1": { "name": "keyword.control.directive.tamarin" }
+          }
+        }
+      ]
+    },
+    "literate-sections": {
+      "patterns": [
+        {
+          "name": "markup.heading.tamarin",
+          "begin": "\\b((?:sub){0,2}section)\\s*\\{\\*",
+          "beginCaptures": {
+            "1": { "name": "keyword.other.section.tamarin" }
+          },
+          "end": "\\*\\}"
+        },
+        {
+          "name": "comment.block.documentation.tamarin",
+          "begin": "\\b(text)\\s*\\{\\*",
+          "beginCaptures": {
+            "1": { "name": "keyword.other.text.tamarin" }
+          },
+          "end": "\\*\\}"
+        }
+      ]
+    },
+    "theory-header": {
+      "match": "\\b(theory)\\s+([A-Za-z_][A-Za-z0-9_']*)",
+      "captures": {
+        "1": { "name": "keyword.control.theory.tamarin" },
+        "2": { "name": "entity.name.type.theory.tamarin" }
+      }
+    },
+    "declaration-headers": {
+      "patterns": [
+        {
+          "match": "\\b(rule)\\s+([A-Za-z_][A-Za-z0-9_']*)",
+          "captures": {
+            "1": { "name": "storage.type.rule.tamarin" },
+            "2": { "name": "entity.name.function.rule.tamarin" }
+          }
+        },
+        {
+          "match": "\\b(lemma|restriction|axiom|diffEquivLemma|equivLemma)\\s+([A-Za-z_][A-Za-z0-9_']*)",
+          "captures": {
+            "1": { "name": "keyword.control.property.tamarin" },
+            "2": { "name": "entity.name.function.lemma.tamarin" }
+          }
+        },
+        {
+          "match": "\\b(tactic)\\s*:\\s*([A-Za-z_][A-Za-z0-9_']*)",
+          "captures": {
+            "1": { "name": "keyword.control.tactic.tamarin" },
+            "2": { "name": "entity.name.function.tactic.tamarin" }
+          }
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_']*)\\s*(/)\\s*([0-9]+)",
+          "captures": {
+            "1": { "name": "entity.name.function.arity.tamarin" },
+            "2": { "name": "punctuation.separator.arity.tamarin" },
+            "3": { "name": "constant.numeric.arity.tamarin" }
+          }
+        }
+      ]
+    },
+    "builtins-line": {
+      "begin": "\\b(builtins)\\s*:",
+      "beginCaptures": {
+        "1": { "name": "keyword.other.builtins.tamarin" }
+      },
+      "end": "(?=\\b(?:functions|equations|macros|predicates|rule|lemma|restriction|axiom|tactic|heuristic|section|subsection|subsubsection|text|end|options|export|builtins|diffEquivLemma|equivLemma|process)\\b)",
+      "patterns": [
+        { "include": "#comments" },
+        {
+          "name": "support.constant.builtin-theory.tamarin",
+          "match": "\\b(?:hashing|asymmetric-encryption|symmetric-encryption|signing|revealing-signing|diffie-hellman|bilinear-pairing|xor|multiset|locations-report|reliable-channel|natural-numbers|destructor-equations)\\b"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.tamarin"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.tamarin",
+          "match": "\\b(?:theory|begin|end|if|then|else|let|in|new|out|event|insert|lookup|delete|lock|unlock|phase|process|rule|lemma|restriction|axiom|diffEquivLemma|equivLemma|tactic|prio|deprio|presort|regex|simplify|solve)\\b"
+        },
+        {
+          "name": "keyword.other.declaration.tamarin",
+          "match": "\\b(?:builtins|functions|equations|macros|predicates|heuristic|modulo|default_rules|options|export|configuration|protocol|property|enable|assertions|anb-proto|pb|lts|E|AC|I|S|C|s|i|c|o|I_s)\\b"
+        },
+        {
+          "name": "storage.modifier.lemma.tamarin",
+          "match": "\\b(?:all-traces|exists-trace|sources|reuse|use_induction|hide_lemma|auto-sources|left|right|output|only-trace|diff|no_precomp|no_derivcheck|private|destructor|convergent|fresh|public|Fresh|Public|color|colour|role|natural)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.tamarin",
+          "match": "\\b(?:All|Ex|not|T|F|and|or)\\b"
+        }
+      ]
+    },
+    "builtin-functions": {
+      "name": "support.function.builtin.tamarin",
+      "match": "\\b(?:h|senc|sdec|aenc|adec|pk|sign|verify|revealSign|revealVerify|getMessage|true|pair|fst|snd|pmult|em|inv|one|zero|exp|mult|plus|minus|XOR|xor|format|unformat|diff|report|check_rep|get_rep)\\b(?=\\s*[\\(\\{])"
+    },
+    "standard-facts": {
+      "name": "support.class.fact.tamarin",
+      "match": "\\b(?:Fr|In|Out|K|KU|KD|IN|OUT|Eq|eq|Neq|neq|Less|IsNat|Msg|Sender|Receiver|ChannelIn|ChannelOut)\\b"
+    },
+    "formula-string": {
+      "name": "meta.formula.tamarin",
+      "begin": "\"",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.tamarin" }
+      },
+      "end": "\"",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.tamarin" }
+      },
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#single-quoted-constant" },
+        {
+          "name": "keyword.operator.logical.tamarin",
+          "match": "\\b(?:All|Ex|not|T|F)\\b|<=>|==>|<->|&|\\||!=|=|<=|>=|<|>|@"
+        },
+        {
+          "name": "constant.language.formula.tamarin",
+          "match": "\\b(?:true|false)\\b"
+        },
+        { "include": "#builtin-functions" },
+        { "include": "#standard-facts" },
+        { "include": "#typed-variables" },
+        { "include": "#numbers" },
+        {
+          "name": "entity.name.tag.action-fact.tamarin",
+          "match": "\\b[A-Z][A-Za-z0-9_']*\\b(?=\\s*\\()"
+        },
+        { "include": "#function-call" }
+      ]
+    },
+    "single-quoted-constant": {
+      "name": "string.quoted.single.tamarin",
+      "begin": "'",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.tamarin" }
+      },
+      "end": "'",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.tamarin" }
+      }
+    },
+    "attributes": {
+      "patterns": [
+        {
+          "name": "meta.attribute.tamarin",
+          "match": "\\b(color|colour|role|hide_lemma|heuristic|output)\\s*(=)\\s*('[^']*'|\"[^\"]*\"|[A-Za-z0-9_#'-]+)",
+          "captures": {
+            "1": { "name": "variable.parameter.attribute.tamarin" },
+            "2": { "name": "keyword.operator.assignment.tamarin" },
+            "3": { "name": "constant.other.attribute-value.tamarin" }
+          }
+        }
+      ]
+    },
+    "typed-variables": {
+      "patterns": [
+        {
+          "name": "variable.other.temporal.tamarin",
+          "match": "#[A-Za-z_][A-Za-z0-9_']*"
+        },
+        {
+          "name": "variable.other.fresh.tamarin",
+          "match": "~[A-Za-z_][A-Za-z0-9_']*"
+        },
+        {
+          "name": "variable.other.public.tamarin",
+          "match": "\\$[A-Za-z_][A-Za-z0-9_']*"
+        },
+        {
+          "name": "variable.other.natural.tamarin",
+          "match": "%[A-Za-z_][A-Za-z0-9_']*"
+        }
+      ]
+    },
+    "operators": {
+      "name": "keyword.operator.tamarin",
+      "match": "--\\[|\\]->|-->|<=>|==>|<->|:=|<-|->|\\{\\||\\|\\}|\\.\\.|!=|<=|>=|⊕|\\+\\+|[&|\\^!@#~\\$%=<>*+:/.,;]"
+    },
+    "numbers": {
+      "name": "constant.numeric.tamarin",
+      "match": "\\b[0-9]+\\b"
+    },
+    "function-call": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_']*)\\s*(?=\\()",
+      "captures": {
+        "1": { "name": "support.function.tamarin" }
+      }
+    }
+  }
+}

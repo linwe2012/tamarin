@@ -1,6 +1,10 @@
-*.visx
+node_modules/
+out/
+dist/
 *.vsix
+*.visx
 *.aes
 *.spthy
-img
+img/
 patching.md
+.vscode-test/

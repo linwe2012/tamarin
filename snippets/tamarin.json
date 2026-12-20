@@ -1,0 +1,294 @@
+{
+  "theory": {
+    "prefix": "theory",
+    "body": [
+      "theory ${1:ProtocolName}",
+      "begin",
+      "",
+      "builtins: ${2:hashing, asymmetric-encryption}",
+      "",
+      "$0",
+      "",
+      "end"
+    ],
+    "description": "Skeleton of a Tamarin theory"
+  },
+  "builtins": {
+    "prefix": "builtins",
+    "body": [
+      "builtins: ${1|hashing,symmetric-encryption,asymmetric-encryption,signing,revealing-signing,diffie-hellman,bilinear-pairing,xor,multiset,locations-report,reliable-channel,natural-numbers|}"
+    ],
+    "description": "Declare Tamarin builtin equational theories"
+  },
+  "functions": {
+    "prefix": ["functions", "func"],
+    "body": [
+      "functions: ${1:f}/${2:1}"
+    ],
+    "description": "Declare custom function symbols"
+  },
+  "function private": {
+    "prefix": "funcpriv",
+    "body": [
+      "functions: ${1:f}/${2:1} [private]"
+    ],
+    "description": "Declare a private function symbol"
+  },
+  "equations": {
+    "prefix": ["equations", "eq"],
+    "body": [
+      "equations: ${1:dec(enc(m, k), k) = m}"
+    ],
+    "description": "Declare equational theory rewrite rules"
+  },
+  "macros": {
+    "prefix": ["macros", "macro"],
+    "body": [
+      "macros: ${1:M}(${2:x}) = ${3:x}"
+    ],
+    "description": "Declare a macro"
+  },
+  "predicates": {
+    "prefix": ["predicates", "pred"],
+    "body": [
+      "predicates: ${1:P}(${2:x}) <=> ${3:Ex k. x = k}"
+    ],
+    "description": "Declare a predicate"
+  },
+  "rule": {
+    "prefix": "rule",
+    "body": [
+      "rule ${1:RuleName}:",
+      "    [ ${2} ]",
+      "  --[ ${3} ]->",
+      "    [ ${4} ]"
+    ],
+    "description": "Skeleton of a multiset rewriting rule"
+  },
+  "rule let in": {
+    "prefix": ["rulelet", "rule"],
+    "body": [
+      "rule ${1:RuleName}:",
+      "  let",
+      "    ${2:msg = <~n, \\$A>}",
+      "  in",
+      "    [ ${3:Fr(~n)} ]",
+      "  --[ ${4:Send(\\$A, ~n)} ]->",
+      "    [ ${5:Out(msg)} ]"
+    ],
+    "description": "Skeleton of a rule with `let ... in`"
+  },
+  "init rule": {
+    "prefix": "init",
+    "body": [
+      "rule init_${1:Agent}:",
+      "    [ Fr(~${2:sk}) ]",
+      "  --[ ${3:Init(\\$A, ~sk)} ]->",
+      "    [ !${4:Ltk}(\\$A, ~sk), Out(pk(~sk)) ]"
+    ],
+    "description": "Skeleton initialization rule"
+  },
+  "let in": {
+    "prefix": "let",
+    "body": [
+      "let",
+      "  ${1:x = y}",
+      "in"
+    ],
+    "description": "Local let-binding block inside a rule"
+  },
+  "lemma all-traces": {
+    "prefix": ["lemma", "lemmaall"],
+    "body": [
+      "lemma ${1:lemma_name}:",
+      "  all-traces",
+      "  \"All ${2:x} #i. ${3:Action(x) @ i} ==> ${4:Ex #j. Other(x) @ j & j < i}\""
+    ],
+    "description": "Skeleton of an all-traces lemma"
+  },
+  "lemma exists-trace": {
+    "prefix": ["lemmaex", "lemma"],
+    "body": [
+      "lemma ${1:executable}:",
+      "  exists-trace",
+      "  \"Ex ${2:x} #i. ${3:Finish(x) @ i}\""
+    ],
+    "description": "Skeleton of an exists-trace (executability) lemma"
+  },
+  "lemma reuse": {
+    "prefix": "lemmareuse",
+    "body": [
+      "lemma ${1:helper_name} [reuse]:",
+      "  \"All ${2:x} #i. ${3:Action(x) @ i} ==> ${4:Ex #j. Origin(x) @ j & j < i}\""
+    ],
+    "description": "Skeleton of a reuse lemma"
+  },
+  "lemma sources": {
+    "prefix": "lemmasources",
+    "body": [
+      "lemma ${1:types} [sources]:",
+      "  \"All ${2:m} #i. ${3:IN_MSG(m) @ i} ==> (Ex #j. KU(m) @ j & j < i) | (Ex #j. OUT_MSG(m) @ j & j < i)\""
+    ],
+    "description": "Skeleton of a sources lemma for partial deconstructions"
+  },
+  "lemma use_induction": {
+    "prefix": "lemmaind",
+    "body": [
+      "lemma ${1:inductive_lemma} [use_induction, reuse]:",
+      "  \"All ${2:x} #i. ${3:Action(x) @ i} ==> ${4:not (Ex #j. K(x) @ j)}\""
+    ],
+    "description": "Skeleton of an inductive lemma"
+  },
+  "restriction": {
+    "prefix": "restriction",
+    "body": [
+      "restriction ${1:Equality}:",
+      "  \"All ${2:x y} #i. ${3:Eq(x, y) @ i} ==> ${4:x = y}\""
+    ],
+    "description": "Skeleton of a restriction limiting the explored traces"
+  },
+  "axiom": {
+    "prefix": "axiom",
+    "body": [
+      "axiom ${1:AxiomName}:",
+      "  \"All ${2:x} #i. ${3:Action(x) @ i} ==> ${4:x = x}\""
+    ],
+    "description": "Skeleton of an axiom (legacy alias for restriction)"
+  },
+  "tactic": {
+    "prefix": "tactic",
+    "body": [
+      "tactic: ${1:my_tactic}",
+      "presort: ${2|S,s,C,c,I,i,O,o|}",
+      "prio:",
+      "  regex \"${3:.*}\"",
+      "deprio:",
+      "  regex \"${4:.*}\""
+    ],
+    "description": "Skeleton of a custom proof tactic (oracle)"
+  },
+  "section": {
+    "prefix": "section",
+    "body": [
+      "section{* ${1:Section Title} *}"
+    ],
+    "description": "Literate section header"
+  },
+  "text": {
+    "prefix": "text",
+    "body": [
+      "text{* ${1:Documentation text} *}"
+    ],
+    "description": "Literate documentation text block"
+  },
+  "include": {
+    "prefix": "include",
+    "body": [
+      "#include \"${1:file.spthy}\""
+    ],
+    "description": "Preprocessor include directive"
+  },
+  "ifdef": {
+    "prefix": "ifdef",
+    "body": [
+      "#ifdef ${1:FLAG}",
+      "$0",
+      "#endif"
+    ],
+    "description": "Preprocessor conditional block"
+  },
+  "fresh": {
+    "prefix": "f",
+    "body": ["Fr(~${1:n})"],
+    "description": "Create a fresh nonce"
+  },
+  "in": {
+    "prefix": "i",
+    "body": ["In(${1:m})"],
+    "description": "Receive a message from the untrusted network"
+  },
+  "out": {
+    "prefix": "o",
+    "body": ["Out(${1:m})"],
+    "description": "Send a message to the untrusted network"
+  },
+  "pair": {
+    "prefix": "pair",
+    "body": ["<${1:a}, ${2:b}>"],
+    "description": "Syntax sugar for pair(a, b)"
+  },
+  "senc": {
+    "prefix": ["se", "senc"],
+    "body": ["senc(${1:m}, ${2:~k})"],
+    "description": "Symmetric encryption"
+  },
+  "aenc": {
+    "prefix": "aenc",
+    "body": ["aenc(${1:m}, pk(${2:~sk}))"],
+    "description": "Asymmetric encryption"
+  },
+  "sign": {
+    "prefix": "sign",
+    "body": ["sign(${1:m}, ${2:~sk})"],
+    "description": "Digital signature"
+  },
+  "verify": {
+    "prefix": "verify",
+    "body": ["verify(${1:sig}, ${2:m}, pk(${3:~sk}))"],
+    "description": "Signature verification"
+  },
+  "all-traces": {
+    "prefix": "all",
+    "body": ["all-traces"],
+    "description": "Quantify over all traces"
+  },
+  "exists-trace": {
+    "prefix": "exist",
+    "body": ["exists-trace"],
+    "description": "Prove once a single trace is found"
+  },
+  "separate-comment": {
+    "prefix": "cmts",
+    "body": [
+      "// ${1:Section}",
+      "//------------------------------------"
+    ],
+    "description": "Separator line comment"
+  },
+  "block-comment": {
+    "prefix": "cmt",
+    "body": [
+      "/************************************/",
+      "/* ${1:Comment} */",
+      "/************************************/"
+    ],
+    "description": "Block comment banner"
+  },
+  "block-comment-1": {
+    "prefix": "cmt1",
+    "body": [
+      "/***********************/",
+      "/* ${1:Comment} */",
+      "/***********************/"
+    ],
+    "description": "Short block comment banner"
+  },
+  "block-comment-2": {
+    "prefix": "cmt2",
+    "body": [
+      "/************************************/",
+      "/* ${1:Comment} */",
+      "/************************************/"
+    ],
+    "description": "Medium block comment banner"
+  },
+  "block-comment-3": {
+    "prefix": "cmt3",
+    "body": [
+      "/*****************************************************/",
+      "/* ${1:Comment} */",
+      "/*****************************************************/"
+    ],
+    "description": "Long block comment banner"
+  }
+}
